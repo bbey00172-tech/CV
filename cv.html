@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យស្ថាប័ន</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- ប្រើ Font Kantumruy Pro ដែលមានតុល្យភាព និងវិជ្ជាជីវៈ -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #f1f5f9;
+        }
+        
+        .custom-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        
+        input:focus, select:focus {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div class="max-w-6xl mx-auto px-4 py-10">
+        
+        <!-- ក្បាលទំព័រ -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 flex items-center gap-3">
+                    <span class="p-2 bg-blue-600 text-white rounded-2xl shadow-lg shadow-blue-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    គ្រប់គ្រងបុគ្គលិក
+                </h1>
+                <p class="text-slate-500 mt-2 font-medium">រៀបចំ និងរក្សាទុកទិន្នន័យជាទម្រង់ Excel</p>
+            </div>
+            
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <button onclick="exportToExcel()" class="flex-1 md:flex-none btn-hover bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-2xl flex items-center justify-center gap-2 font-bold shadow-lg shadow-emerald-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    ទាញយក Excel
+                </button>
+                <button onclick="toggleModal(true)" class="flex-1 md:flex-none btn-hover bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl flex items-center justify-center gap-2 font-bold shadow-lg shadow-blue-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    បន្ថែមថ្មី
+                </button>
+            </div>
+        </div>
+
+        <!-- ផ្នែកស្ថិតិសង្ខេប -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 custom-shadow flex items-center gap-5">
+                <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-xs font-bold uppercase">បុគ្គលិកសរុប</span>
+                    <h3 id="total-employees" class="text-2xl font-bold text-slate-800">0</h3>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 custom-shadow flex items-center gap-5">
+                <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-xs font-bold uppercase">ការិយាល័យ</span>
+                    <h3 id="total-departments" class="text-2xl font-bold text-slate-800">0</h3>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 custom-shadow flex items-center gap-5">
+                <div class="w-14 h-14 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-xs font-bold uppercase">បច្ចុប្បន្នភាព</span>
+                    <h3 class="text-lg font-bold text-slate-800">ថ្ងៃនេះ</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- តារាងទិន្នន័យ -->
+        <div class="bg-white rounded-[2rem] border border-slate-200 custom-shadow overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h2 class="font-bold text-slate-700 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                    បញ្ជីឈ្មោះបុគ្គលិកផ្លូវការ
+                </h2>
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">ទិន្នន័យសរុប</div>
+            </div>
+            <div class="overflow-x-auto table-container">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-white text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <th class="py-5 px-6 text-center">ល.រ</th>
+                            <th class="py-5 px-6 text-left">អត្តលេខ</th>
+                            <th class="py-5 px-6 text-left">ឈ្មោះពេញ</th>
+                            <th class="py-5 px-6 text-left">តួនាទី</th>
+                            <th class="py-5 px-6 text-left">ផ្នែក/ការិយាល័យ</th>
+                            <th class="py-5 px-6 text-left">លេខទូរសព្ទ</th>
+                            <th class="py-5 px-6 text-center">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employee-list" class="divide-y divide-slate-50">
+                        <!-- បញ្ជីនឹងបង្ហាញទីនេះ -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="empty-state" class="hidden flex flex-col items-center justify-center py-24 text-slate-400">
+                <div class="p-5 bg-slate-50 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+                </div>
+                <p class="font-medium italic">មិនទាន់មានទិន្នន័យក្នុងប្រព័ន្ធនៅឡើយ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal បញ្ចូលទិន្នន័យ -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50 transition-all duration-300">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-all duration-300" id="modal-content">
+            <div class="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h2 class="text-xl font-bold text-slate-800">ព័ត៌មានបុគ្គលិក</h2>
+                <button onclick="toggleModal(false)" class="p-2 hover:bg-slate-200 rounded-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <form id="employee-form" class="p-8 space-y-5">
+                <div class="space-y-1.5">
+                    <label class="text-sm font-bold text-slate-600 ml-1">ឈ្មោះពេញ</label>
+                    <input type="text" id="name" required class="w-full px-5 py-3.5 border border-slate-200 rounded-2xl outline-none focus:border-blue-500 transition-all placeholder:text-slate-300" placeholder="បញ្ចូលឈ្មោះពេញ">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-bold text-slate-600 ml-1">តួនាទី</label>
+                    <input type="text" id="position" required class="w-full px-5 py-3.5 border border-slate-200 rounded-2xl outline-none focus:border-blue-500 transition-all placeholder:text-slate-300" placeholder="បញ្ចូលតួនាទី">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-bold text-slate-600 ml-1">ផ្នែក/ការិយាល័យ</label>
+                    <select id="department" class="w-full px-5 py-3.5 border border-slate-200 rounded-2xl outline-none focus:border-blue-500 transition-all bg-white cursor-pointer">
+                        <option value="រដ្ឋបាល">រដ្ឋបាល</option>
+                        <option value="គណនេយ្យ">គណនេយ្យ</option>
+                        <option value="ព័ត៌មានវិទ្យា">ព័ត៌មានវិទ្យា</option>
+                        <option value="លក់ និងទីផ្សារ">លក់ និងទីផ្សារ</option>
+                        <option value="ធនធានមនុស្ស">ធនធានមនុស្ស</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-bold text-slate-600 ml-1">លេខទូរសព្ទ</label>
+                    <input type="tel" id="phone" required class="w-full px-5 py-3.5 border border-slate-200 rounded-2xl outline-none focus:border-blue-500 transition-all placeholder:text-slate-300" placeholder="ឧ. 012 345 678">
+                </div>
+                <div class="flex gap-4 pt-4">
+                    <button type="button" onclick="toggleModal(false)" class="flex-1 px-6 py-4 bg-slate-100 hover:bg-slate-200 rounded-2xl font-bold transition-colors">បោះបង់</button>
+                    <button type="submit" class="flex-1 px-6 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 transition-all transform active:scale-95">រក្សាទុក</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="toast-container" class="fixed bottom-10 right-10 z-[100] space-y-3"></div>
+
+    <script>
+        let employees = [
+            { id: 'EMP-728', name: 'សុខ ចាន់ត្រា', position: 'ប្រធានផ្នែកលក់', department: 'លក់ និងទីផ្សារ', phone: '012 345 678' },
+            { id: 'EMP-902', name: 'លី រតនា', position: 'អ្នកគ្រប់គ្រងបណ្ដាញ', department: 'ព័ត៌មានវិទ្យា', phone: '098 765 432' },
+            { id: 'EMP-115', name: 'សួស ណារី', position: 'គណនេយ្យករ', department: 'គណនេយ្យ', phone: '010 111 222' }
+        ];
+
+        function toggleModal(show) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            if (show) {
+                modal.classList.remove('hidden');
+                setTimeout(() => content.classList.remove('scale-95'), 10);
+            } else {
+                content.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 200);
+                document.getElementById('employee-form').reset();
+            }
+        }
+
+        function renderEmployees() {
+            const list = document.getElementById('employee-list');
+            const empty = document.getElementById('empty-state');
+            list.innerHTML = '';
+            
+            if (employees.length === 0) {
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                employees.forEach((emp, index) => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50/80 transition-colors";
+                    row.innerHTML = `
+                        <td class="py-5 px-6 text-center text-slate-400 font-bold">${index + 1}</td>
+                        <td class="py-5 px-6">
+                            <span class="font-mono font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg text-xs tracking-tighter">${emp.id}</span>
+                        </td>
+                        <td class="py-5 px-6 font-bold text-slate-800">${emp.name}</td>
+                        <td class="py-5 px-6 text-slate-600 font-medium">${emp.position}</td>
+                        <td class="py-5 px-6">
+                            <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 uppercase">${emp.department}</span>
+                        </td>
+                        <td class="py-5 px-6 font-medium text-slate-700">${emp.phone}</td>
+                        <td class="py-5 px-6 text-center">
+                            <button onclick="deleteEmployee('${emp.id}')" class="p-2.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                            </button>
+                        </td>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            document.getElementById('total-employees').innerText = employees.length;
+            const uniqueDepts = [...new Set(employees.map(e => e.department))];
+            document.getElementById('total-departments').innerText = uniqueDepts.length;
+        }
+
+        function addEmployee(e) {
+            e.preventDefault();
+            const newEmp = {
+                id: 'EMP-' + Math.floor(Math.random() * 900 + 100),
+                name: document.getElementById('name').value,
+                position: document.getElementById('position').value,
+                department: document.getElementById('department').value,
+                phone: document.getElementById('phone').value
+            };
+            employees.push(newEmp);
+            renderEmployees();
+            toggleModal(false);
+            showToast('បានរក្សាទុកទិន្នន័យថ្មី!', 'success');
+        }
+
+        function deleteEmployee(id) {
+            employees = employees.filter(emp => emp.id !== id);
+            renderEmployees();
+            showToast('បានលុបទិន្នន័យចេញពីបញ្ជី!', 'error');
+        }
+
+        function exportToExcel() {
+            if (employees.length === 0) {
+                showToast('មិនមានទិន្នន័យសម្រាប់ទាញយកទេ!', 'error');
+                return;
+            }
+            
+            // បន្ថែម BOM សម្រាប់អក្សរខ្មែរ
+            let csvContent = "\uFEFF"; 
+            csvContent += "ល.រ,អត្តលេខ,ឈ្មោះពេញ,តួនាទី,ផ្នែក/ការិយាល័យ,លេខទូរសព្ទ\n";
+            
+            employees.forEach((emp, index) => {
+                csvContent += `${index + 1},${emp.id},${emp.name},${emp.position},${emp.department},${emp.phone}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `បញ្ជីឈ្មោះបុគ្គលិក_${new Date().toLocaleDateString()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('កំពុងទាញយកឯកសារ Excel...');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-rose-600';
+            
+            toast.className = `${bgColor} text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 font-bold transform translate-y-20 opacity-0 transition-all duration-500`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // បង្ហាញ
+            setTimeout(() => {
+                toast.classList.remove('translate-y-20', 'opacity-0');
+            }, 10);
+
+            // បាត់ទៅវិញ
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-10');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        document.getElementById('employee-form').addEventListener('submit', addEmployee);
+        window.onload = renderEmployees;
+    </script>
+</body>
+</html>
